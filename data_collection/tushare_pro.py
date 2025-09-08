@@ -102,12 +102,15 @@ def is_weekend(date_obj):
     return date_obj.weekday() >= 5  # 5=周六, 6=周日
 
 
-def run_daily_job(job_name, fetch_func, until_date=None):
-    last_date = get_last_trade_date(job_name)
-    if last_date:
-        current_date = last_date - timedelta(days=1)
+def run_daily_job(job_name, fetch_func, start_date=None, until_date=None):
+    if start_date is not None:
+        current_date = datetime.strptime(start_date, "%Y-%m-%d").date()
     else:
-        current_date = datetime.today().date()
+        last_date = get_last_trade_date(job_name)
+        if last_date:
+            current_date = last_date - timedelta(days=1)
+        else:
+            current_date = datetime.today().date()
 
     if until_date is not None:
         until_date = datetime.strptime(until_date, "%Y-%m-%d").date()

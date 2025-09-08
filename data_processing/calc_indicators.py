@@ -186,14 +186,3 @@ def _calc_stock_all_factors(ts_code, kline_hist, turn_hist, trade_date):
         factors['vwap'] = factors['vwap_u1'] = factors['vwap_l1'] = np.nan
     return factors
 
-def norm_code_to_tushare(code: str, default_exchange: str = None) -> str:
-    if code.startswith(('6', '9')):
-        return f"{code}.SH"
-    elif code.startswith(('0', '3')):
-        return f"{code}.SZ"
-    elif code.startswith('8'):
-        return f"{code}.BJ"
-    elif default_exchange:
-        return f"{code}.{default_exchange}"
-    else:
-        return code

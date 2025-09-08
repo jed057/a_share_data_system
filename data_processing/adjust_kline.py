@@ -109,13 +109,17 @@ def adjust_kline_df(raw_kline_df, adj_factors_df, return_dataframe=False):
     assert all(isinstance(x, tuple) for x in data_list), "data_list元素不是tuple"
     return data_list
 
-def adjust_all_history_by_date(batch_size=5000):
-    date_list = fetch_all_dates()
-    last_success_date = load_progress()
-    if last_success_date:
-        print(f"{time.time()} 断点续跑：将从 {last_success_date} 之前的日期继续处理")
-        # 跳过已完成/已写入日期（含等于last_success_date本身）
-        date_list = [d for d in date_list if str(d) < str(last_success_date)]
+def adjust_all_history_by_date(date=None, batch_size=5000):
+    if date is None:
+        date_list = fetch_all_dates()
+        last_success_date = load_progress()
+        if last_success_date:
+            print(f"{time.time()} 断点续跑：将从 {last_success_date} 之前的日期继续处理")
+            # 跳过已完成/已写入日期（含等于last_success_date本身）
+            date_list = [d for d in date_list if str(d) < str(last_success_date)]
+    else:
+        date_list = [date]
+
     total = len(date_list)
     for idx, trade_date in enumerate(tqdm(date_list, desc="按日倒序处理", ncols=80)):
         print(f"{time.time()} 正在处理第{idx+1}/{total}天：{trade_date}")

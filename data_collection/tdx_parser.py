@@ -21,6 +21,18 @@ def safe_float(val):
     except Exception:
         return 0.0
 
+def norm_code_to_tushare(code: str, default_exchange: str = None) -> str:
+    if code.startswith('6'):
+        return f"{code}.SH"
+    elif code.startswith(('0', '3')):
+        return f"{code}.SZ"
+    elif code.startswith(('4', '8', '9')):
+        return f"{code}.BJ"
+    elif default_exchange:
+        return f"{code}.{default_exchange}"
+    else:
+        return code
+
 def parse_tdx_xls(file_path):
     # 1. 从文件名提取日期 (YYYYMMDD)
     match = re.search(r'(\d{8})', file_path)
@@ -46,7 +58,8 @@ def parse_tdx_xls(file_path):
         s = str(val).strip()
         match = re.match(r'=?["\']?(\d{6})["\']?', s)
         if match:
-            return match.group(1).zfill(6)
+            code = match.group(1).zfill(6)
+            return norm_code_to_tushare(code)
         return re.sub(r'\D', '', s).zfill(6) if s.isdigit() else None
 
 
