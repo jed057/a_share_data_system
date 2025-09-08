@@ -1,0 +1,10 @@
+tushare
+pandas
+numpy
+ta-lib  # 用于技术指标计算，如果需要
+psycopg2-binary  # 或 sqlalchemy
+openpyxl  # 用于XLS解析
+python-dotenv  # 用于加载环境变量
+xlrd
+SQLAlchemy
+tqdm
