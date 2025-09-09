@@ -1,6 +1,7 @@
 import argparse
 from datetime import datetime
 
+from data_collection.em_qfii_holding_stats import query_and_stats
 from data_collection.tdx_parser import parse_tdx_xls
 from data_collection.tushare_pro import run_daily_job, TushareProClient
 from data_processing.adjust_kline import adjust_all_history_by_date
@@ -31,9 +32,12 @@ def main():
     #parser = argparse.ArgumentParser()
     #parser.add_argument('--parse_tdx', type=str, help='Path to TDX XLS file')
     #args = parser.parse_args()
-    parse_tdx_xls('C:\全部Ａ股20250908.xls')
+    #parse_tdx_xls('C:\全部Ａ股20250908.xls')
     #if args.parse_tdx:
         #parse_tdx_xls(args.parse_tdx)
+
+    # 5. 查询外资并统计
+    query_and_stats("2025-09-08")
 
 if __name__ == '__main__':
     main()

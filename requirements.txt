@@ -8,3 +8,4 @@ python-dotenv  # 用于加载环境变量
 xlrd
 SQLAlchemy
 tqdm
+requests

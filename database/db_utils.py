@@ -25,22 +25,28 @@ def get_sqlalchemy_engine():
 def insert_daily_finances(data_list):
     """
     批量插入或更新 daily_finances 表的数据。
-    data_list: list of tuples (ts_code, trade_date, name, debt_ratio, holder_num, cash, cashflow_oper, net_profit, limit_up_days, net_profit_ratio)
-    """
+    data_list: list of tuples
+      (ts_code, name, trade_date, debt_ratio, holder_num, cash, cashflow_oper, net_profit, limit_up_days, net_profit_ratio, industry_detail, region, listed_days)
+    """#        #
     conn = get_connection()
     cur = conn.cursor()
     query = """
     INSERT INTO daily_finances (
-        ts_code, trade_date, debt_ratio, holder_num, cash, cashflow_oper, net_profit, limit_up_days, net_profit_ratio
+        ts_code, name, trade_date, debt_ratio, holder_num, cash, cashflow_oper, net_profit,
+        limit_up_days, net_profit_ratio, industry_detail, region, listed_days
     ) VALUES %s
     ON CONFLICT (ts_code, trade_date) DO UPDATE SET
+        name = EXCLUDED.name,
         debt_ratio = EXCLUDED.debt_ratio,
         holder_num = EXCLUDED.holder_num,
         cash = EXCLUDED.cash,
         cashflow_oper = EXCLUDED.cashflow_oper,
         net_profit = EXCLUDED.net_profit,
         limit_up_days = EXCLUDED.limit_up_days,
-        net_profit_ratio = EXCLUDED.net_profit_ratio;
+        net_profit_ratio = EXCLUDED.net_profit_ratio,
+        industry_detail = EXCLUDED.industry_detail,
+        region = EXCLUDED.region,
+        listed_days = EXCLUDED.listed_days;
     """
     execute_values(cur, query, data_list)
     conn.commit()
@@ -131,6 +137,27 @@ def insert_daily_hfq_kline_data(data_list):
         close = EXCLUDED.close,
         vol = EXCLUDED.vol,
         amount = EXCLUDED.amount;
+    """
+    execute_values(cur, query, data_list)
+    conn.commit()
+    cur.close()
+    conn.close()
+
+def insert_foreign_holdings(data_list):
+    """
+    批量插入或更新 daily_foreign_holdings 表的数据。
+    data_list: list of tuples
+      (stock_code, trade_date, add_count, minus_count)
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    query = """
+    INSERT INTO daily_foreign_holdings (
+        ts_code, trade_date, add_count, minus_count
+    ) VALUES %s
+    ON CONFLICT (ts_code, trade_date) DO UPDATE SET
+        add_count = EXCLUDED.add_count,
+        minus_count = EXCLUDED.minus_count;
     """
     execute_values(cur, query, data_list)
     conn.commit()
