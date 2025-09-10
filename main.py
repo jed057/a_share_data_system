@@ -29,15 +29,11 @@ def main():
     # 3. 计算关键指标
     #calculate(today)
 
-    #parser = argparse.ArgumentParser()
-    #parser.add_argument('--parse_tdx', type=str, help='Path to TDX XLS file')
-    #args = parser.parse_args()
-    #parse_tdx_xls('C:\全部Ａ股20250908.xls')
-    #if args.parse_tdx:
-        #parse_tdx_xls(args.parse_tdx)
+    # 4. 从通达信xls导入其他数据
+    parse_tdx_xls(f'C:\全部Ａ股{today.replace('-', '')}.xls')
 
     # 5. 查询外资并统计
-    query_and_stats("2025-09-08")
+    query_and_stats(today)
 
 if __name__ == '__main__':
     main()
