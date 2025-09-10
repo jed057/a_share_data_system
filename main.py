@@ -17,17 +17,17 @@ def main():
     # 1. 每日盘后增量数据更新
     today = datetime.today().strftime('%Y-%m-%d')
     # 拉取日级别基本面数据
-    #run_daily_job("daily_fundamentals", TushareProClient().fetch_daily_fundamentals_of_date, start_date=today, until_date=today)
+    run_daily_job("daily_fundamentals", TushareProClient().fetch_daily_fundamentals_of_date, start_date=today, until_date=today)
     # 可选参数until_date，比如"2010-01-01"
-    #run_daily_job("daily_raw_kline_data", TushareProClient().fetch_daily_kline_of_date, start_date=today, until_date=today)
+    run_daily_job("daily_raw_kline_data", TushareProClient().fetch_daily_kline_of_date, start_date=today, until_date=today)
     # 拉复权因子
-    #run_daily_job("daily_adj_factors", TushareProClient().fetch_adj_factors_of_date, start_date=today, until_date=today)
+    run_daily_job("daily_adj_factors", TushareProClient().fetch_adj_factors_of_date, start_date=today, until_date=today)
 
     # 2. 计算后复权价格
-    #adjust_all_history_by_date(date=today)
+    adjust_all_history_by_date(date=today)
 
     # 3. 计算关键指标
-    #calculate(today)
+    calculate(today)
 
     # 4. 从通达信xls导入其他数据
     parse_tdx_xls(f'C:\全部Ａ股{today.replace('-', '')}.xls')
