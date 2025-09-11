@@ -8,8 +8,13 @@ from tqdm import tqdm
 from database.db_utils import get_sqlalchemy_engine, insert_daily_key_tech_factors
 from indicators.frvp import FRVPIndicator
 from indicators.anchored_vwap import AnchoredVWAPIndicator
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
-def calculate(trade_date):
+def calculate(trade_date, num_processes=None):
+    if num_processes is None:
+        num_processes = multiprocessing.cpu_count()
+
     print(f"[START] Tech indicators calculation for trade_date: {trade_date}")
     engine = get_sqlalchemy_engine()
     print("[INFO] Loading stock list for the day...")
@@ -24,46 +29,68 @@ def calculate(trade_date):
     trade_date_dt = pd.to_datetime(trade_date)
     one_year_ago = (trade_date_dt - pd.DateOffset(years=1)).strftime("%Y-%m-%d")
 
-    print("[INFO] Loading fundamentals data for all stocks in the past year up to trade_date...")
-    fund_df = pd.read_sql(
-        f"""
-        SELECT trade_date, ts_code, turnover_rate 
-        FROM daily_fundamentals 
-        WHERE trade_date >= '{one_year_ago}' AND trade_date <= '{trade_date}'
-        """,
-        engine
-    )
-    #fund_df['ts_code'] = fund_df['ts_code'].apply(norm_code_to_tushare)
-    fund_df['trade_date'] = pd.to_datetime(fund_df['trade_date'])
-    fund_df.set_index(['ts_code', 'trade_date'], inplace=True, drop=False)
+    total_stocks = len(ts_code_list)
+    print(f"总共需要处理 {total_stocks} 只股票，使用 {num_processes} 个进程并行")
 
-    result_rows = []
-    print("[INFO] Starting per-stock calculation...")
-    for idx, ts_code in enumerate(tqdm(ts_code_list), 1):
-        # 读取该股票全部历史K线
-        kline_df = pd.read_sql(
-            f"SELECT trade_date, ts_code, open, high, low, close, vol FROM daily_hfq_kline_data "
-            f"WHERE ts_code = '{ts_code}' AND trade_date <= '{trade_date}' ORDER BY trade_date",
+    if total_stocks == 0:
+        print("无股票需要处理，直接退出")
+        return
+
+    if num_processes == 1:
+        # 串行处理，保留原逻辑
+        print("[INFO] Loading fundamentals data for all stocks in the past year up to trade_date...")
+        fund_df = pd.read_sql(
+            f"""
+            SELECT trade_date, ts_code, turnover_rate 
+            FROM daily_fundamentals 
+            WHERE trade_date >= '{one_year_ago}' AND trade_date <= '{trade_date}'
+            """,
             engine
         )
-        if kline_df.empty:
-            print(f"[WARN] No kline for {ts_code} on {trade_date}, skipping.")
-            continue
-        kline_df['trade_date'] = pd.to_datetime(kline_df['trade_date'])
-        kline_df.set_index('trade_date', inplace=True, drop=False)
+        #fund_df['ts_code'] = fund_df['ts_code'].apply(norm_code_to_tushare)
+        fund_df['trade_date'] = pd.to_datetime(fund_df['trade_date'])
+        fund_df.set_index(['ts_code', 'trade_date'], inplace=True, drop=False)
 
-        # 读取该股票的fundamentals
-        turn_hist = None
-        if ts_code in fund_df.index.get_level_values(0):
-            turn_hist = fund_df.loc[ts_code]
-            turn_hist = turn_hist[turn_hist['trade_date'] <= pd.to_datetime(trade_date)]
+        result_rows = []
+        print("[INFO] Starting per-stock calculation...")
+        for idx, ts_code in enumerate(tqdm(ts_code_list), 1):
+            # 读取该股票全部历史K线
+            kline_df = pd.read_sql(
+                f"SELECT trade_date, ts_code, open, high, low, close, vol FROM daily_hfq_kline_data "
+                f"WHERE ts_code = '{ts_code}' AND trade_date <= '{trade_date}' ORDER BY trade_date",
+                engine
+            )
+            if kline_df.empty:
+                print(f"[WARN] No kline for {ts_code} on {trade_date}, skipping.")
+                continue
+            kline_df['trade_date'] = pd.to_datetime(kline_df['trade_date'])
+            kline_df.set_index('trade_date', inplace=True, drop=False)
 
-        try:
-            row = _calc_stock_all_factors(ts_code, kline_df, turn_hist, pd.to_datetime(trade_date))
-            result_rows.append(row)
-        except Exception as e:
-            print(f"[ERROR] Exception for {ts_code} on {trade_date}: {e}")
-            raise
+            # 读取该股票的fundamentals
+            turn_hist = None
+            if ts_code in fund_df.index.get_level_values(0):
+                turn_hist = fund_df.loc[ts_code]
+                turn_hist = turn_hist[turn_hist['trade_date'] <= pd.to_datetime(trade_date)]
+
+            try:
+                row = _calc_stock_all_factors(ts_code, kline_df, turn_hist, pd.to_datetime(trade_date))
+                result_rows.append(row)
+            except Exception as e:
+                print(f"[ERROR] Exception for {ts_code} on {trade_date}: {e}")
+                raise
+    else:
+        # 并行处理
+        result_rows = []
+        with ProcessPoolExecutor(max_workers=num_processes) as executor:
+            futures = [executor.submit(process_stock, ts_code, trade_date, one_year_ago) for ts_code in ts_code_list]
+            for future in tqdm(as_completed(futures), total=total_stocks, desc="[INFO] Starting per-stock calculation..."):
+                try:
+                    row = future.result()
+                    if row is not None:
+                        result_rows.append(row)
+                except Exception as e:
+                    print(f"[ERROR] Exception in parallel processing: {e}")
+                    raise
 
     result_df = pd.DataFrame(result_rows)
     result_df = result_df.sort_values(['ts_code', 'trade_date']).reset_index(drop=True)
@@ -72,6 +99,42 @@ def calculate(trade_date):
     print("[INFO] Writing results to database...")
     insert_daily_key_tech_factors(result_df.itertuples(index=False, name=None))
     print("[DONE] All results written to daily_key_tech_factors.")
+
+def process_stock(ts_code, trade_date, one_year_ago):
+    engine = get_sqlalchemy_engine()  # 每个进程独立获取引擎
+    # 加载该股票的 kline 数据
+    kline_df = pd.read_sql(
+        f"SELECT trade_date, ts_code, open, high, low, close, vol FROM daily_hfq_kline_data "
+        f"WHERE ts_code = '{ts_code}' AND trade_date <= '{trade_date}' ORDER BY trade_date",
+        engine
+    )
+    if kline_df.empty:
+        print(f"[WARN] No kline for {ts_code} on {trade_date}, skipping.")
+        return None
+    kline_df['trade_date'] = pd.to_datetime(kline_df['trade_date'])
+    kline_df.set_index('trade_date', inplace=True, drop=False)
+
+    # 加载该股票的 fund 数据
+    fund_df = pd.read_sql(
+        f"""
+        SELECT trade_date, ts_code, turnover_rate 
+        FROM daily_fundamentals 
+        WHERE ts_code = '{ts_code}' AND trade_date >= '{one_year_ago}' AND trade_date <= '{trade_date}'
+        """,
+        engine
+    )
+    turn_hist = None
+    if not fund_df.empty:
+        fund_df['trade_date'] = pd.to_datetime(fund_df['trade_date'])
+        turn_hist = fund_df.set_index('trade_date')
+        turn_hist = turn_hist[turn_hist.index <= pd.to_datetime(trade_date)]
+
+    try:
+        row = _calc_stock_all_factors(ts_code, kline_df, turn_hist, pd.to_datetime(trade_date))
+        return row
+    except Exception as e:
+        print(f"[ERROR] Exception for {ts_code} on {trade_date}: {e}")
+        raise
 
 def _calc_stock_all_factors(ts_code, kline_hist, turn_hist, trade_date):
     df = kline_hist.copy()
@@ -185,4 +248,3 @@ def _calc_stock_all_factors(ts_code, kline_hist, turn_hist, trade_date):
         print(f"[WARN] VWAP failed for {ts_code}: {e}")
         factors['vwap'] = factors['vwap_u1'] = factors['vwap_l1'] = np.nan
     return factors
-

@@ -26,8 +26,8 @@ def main():
     # 2. 计算后复权价格
     adjust_all_history_by_date(date=today)
 
-    # 3. 计算关键指标
-    calculate(today)
+    # 3. 计算关键指标，支持并行处理
+    calculate(today, num_processes=8)
 
     # 4. 从通达信xls导入其他数据
     parse_tdx_xls(f'C:\全部Ａ股{today.replace('-', '')}.xls')
