@@ -1,7 +1,9 @@
 import argparse
 from datetime import datetime
-
+from data_collection.tdx_block import get_blocks
 from data_collection.em_qfii_holding_stats import query_and_stats
+from data_collection.tdx_block_txt_parser import parse_and_insert_blocks
+from data_collection.tdx_dat_check import block_chk
 from data_collection.tdx_parser import parse_tdx_xls
 from data_collection.tushare_pro import run_daily_job, TushareProClient
 from data_processing.adjust_kline import adjust_all_history_by_date
@@ -10,7 +12,7 @@ from data_processing.calc_indicators import calculate
 
 def main():
 
-
+    #get_blocks()
     # 全量历史处理
     #adjust_all_history_by_date()
 
@@ -27,13 +29,16 @@ def main():
     adjust_all_history_by_date(date=today)
 
     # 3. 计算关键指标，支持并行处理
-    calculate(today, num_processes=8)
+    calculate(today, num_processes=4)
 
     # 4. 从通达信xls导入其他数据
     parse_tdx_xls(f'C:\全部Ａ股{today.replace('-', '')}.xls')
 
     # 5. 查询外资并统计
     query_and_stats(today)
+
+    # 6. 查询板块数据
+    parse_and_insert_blocks()
 
 if __name__ == '__main__':
     main()

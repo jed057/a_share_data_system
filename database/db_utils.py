@@ -164,6 +164,61 @@ def insert_foreign_holdings(data_list):
     cur.close()
     conn.close()
 
+def truncate_stock_plate_mapping():
+    """
+    清空 stock_plate_mapping 表。
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute("TRUNCATE TABLE stock_plate_mapping;")
+        conn.commit()
+        print("成功清空 stock_plate_mapping 表")
+    except Exception as e:
+        print(f"清空表出错: {e}")
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
+def insert_stock_plates(data_list):
+    """
+    批量插入或更新 stock_plate_mapping 表的数据。
+    清空表后插入。
+    data_list: list of tuples (ts_code, trade_date, plate_type, plate_name)
+    Note: Table CHECK constraint must include 'region' and 'custom' types:
+    ALTER TABLE stock_plate_mapping
+    DROP CONSTRAINT stock_plate_mapping_plate_type_check,
+    ADD CONSTRAINT stock_plate_mapping_plate_type_check
+    CHECK (plate_type::text = ANY (ARRAY['industry'::character varying, 'concept'::character varying, 'style'::character varying, 'index'::character varying, 'region'::character varying, 'custom'::character varying]::text[]));
+    """
+    if not data_list:
+        print("data_list 为空，跳过插入")
+        return
+
+    # 插入数据
+    conn = get_connection()
+    cur = conn.cursor()
+    query = """
+    INSERT INTO stock_plate_mapping (
+        ts_code, trade_date, plate_type, plate_name
+    ) VALUES %s
+    ON CONFLICT (ts_code, plate_name) DO UPDATE SET
+        trade_date = EXCLUDED.trade_date;
+    """
+    try:
+        execute_values(cur, query, data_list)
+        conn.commit()
+        print(f"成功插入/更新 {len(data_list)} 个 stock-plate 映射")
+    except Exception as e:
+        print(f"插入出错: {e}")
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
 def insert_daily_key_tech_factors(data_list):
     """
     批量插入或更新 daily_key_tech_factors 表的数据。

@@ -4,13 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="27a56e87-e027-4cad-8a97-d9f095d37862" name="更改" comment="minor changes">
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/adjust_kline_progress.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tushare_job_progress.json" afterDir="false" />
+    <list default="true" id="27a56e87-e027-4cad-8a97-d9f095d37862" name="更改" comment="add jsons">
+      <change afterPath="$PROJECT_DIR$/data_collection/tdx_block.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_collection/tdx_block_txt_parser.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_collection/tdx_dat_check.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_processing/calc_indicators.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_processing/calc_indicators.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/adjust_kline_progress.json" beforeDir="false" afterPath="$PROJECT_DIR$/adjust_kline_progress.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/database/db_utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/database/db_utils.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tushare_job_progress.json" beforeDir="false" afterPath="$PROJECT_DIR$/tushare_job_progress.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -134,7 +136,12 @@
       <workItem from="1757507071623" duration="2661000" />
       <workItem from="1757514367538" duration="37000" />
       <workItem from="1757514480456" duration="43000" />
-      <workItem from="1757550988216" duration="1328000" />
+      <workItem from="1757550988216" duration="1553000" />
+      <workItem from="1757591676635" duration="2636000" />
+      <workItem from="1757682008492" duration="311000" />
+      <workItem from="1757685756286" duration="2245000" />
+      <workItem from="1757727191727" duration="11205000" />
+      <workItem from="1757811603353" duration="937000" />
     </task>
     <task id="LOCAL-00001" summary="init commit">
       <option name="closed" value="true" />
@@ -176,7 +183,23 @@
       <option name="project" value="LOCAL" />
       <updated>1757513935780</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="add multi-process for indicators">
+      <option name="closed" value="true" />
+      <created>1757552399317</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1757552399317</updated>
+    </task>
+    <task id="LOCAL-00007" summary="add jsons">
+      <option name="closed" value="true" />
+      <created>1757552527887</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1757552527887</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -187,7 +210,9 @@
     <MESSAGE value="more updates" />
     <MESSAGE value="add more foreign qfiis" />
     <MESSAGE value="minor changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="minor changes" />
+    <MESSAGE value="add multi-process for indicators" />
+    <MESSAGE value="add jsons" />
+    <option name="LAST_COMMIT_MESSAGE" value="add jsons" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -199,7 +224,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/main.py</url>
-          <line>32</line>
+          <line>34</line>
           <option name="timeStamp" value="7" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -222,10 +247,30 @@
           <line>44</line>
           <option name="timeStamp" value="49" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/main.py</url>
+          <line>19</line>
+          <option name="timeStamp" value="50" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/data_collection/tdx_dat_check.py</url>
+          <line>312</line>
+          <option name="timeStamp" value="53" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/data_collection/tdx_dat_check.py</url>
+          <line>294</line>
+          <option name="timeStamp" value="56" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/data_collection/tdx_block_txt_parser.py</url>
+          <line>112</line>
+          <option name="timeStamp" value="57" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/a_share_data_system$main.coverage" NAME="main 覆盖结果" MODIFIED="1757507356180" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/a_share_data_system$main.coverage" NAME="main 覆盖结果" MODIFIED="1757812527971" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>
