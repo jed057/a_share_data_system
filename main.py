@@ -32,13 +32,15 @@ def main():
     calculate(today, num_processes=4)
 
     # 4. 从通达信xls导入其他数据
-    parse_tdx_xls(f'C:\全部Ａ股{today.replace('-', '')}.xls')
+    parse_tdx_xls(f'd:\\new_tdx\\T0002\\export\\全部Ａ股{today.replace('-', '')}.xls')
 
     # 5. 查询外资并统计
     query_and_stats(today)
 
     # 6. 查询板块数据
     parse_and_insert_blocks()
+
+
 
 if __name__ == '__main__':
     main()

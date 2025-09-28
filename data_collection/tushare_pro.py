@@ -5,6 +5,7 @@ from config.config import config
 import os
 import json
 import time
+import pandas as pd
 
 PROGRESS_FILE = "tushare_job_progress.json"
 RATE_LIMIT_SECONDS = 0.2  # 每秒最多一次请求
@@ -58,7 +59,6 @@ class TushareProClient:
             insert_daily_raw_kline_data(data_list)
         return len(data_list)
 
-    # 新增：复权因子
     def fetch_adj_factors_of_date(self, trade_date):
         """
         拉取指定日期所有股票的复权因子
@@ -98,6 +98,24 @@ class TushareProClient:
             insert_daily_fundamentals(data_list)
         return len(data_list)
 
+    def fetch_user_points(self):
+        """
+        查询用户的积分列表及到期时间
+        Returns: pandas.DataFrame containing user_id, expiration date, and points
+        """
+        try:
+            df = self.pro.user(token=config.TUSHARE_TOKEN)
+            # Rename columns to English for consistency
+            df = df.rename(columns={
+                'user_id': 'user_id',
+                '到期时间': 'expiration_date',
+                '到期积分': 'points'
+            })
+            return df
+        except Exception as e:
+            print(f"Failed to fetch user points: {e}")
+            return pd.DataFrame()
+
 def is_weekend(date_obj):
     return date_obj.weekday() >= 5  # 5=周六, 6=周日
 
@@ -118,6 +136,12 @@ def run_daily_job(job_name, fetch_func, start_date=None, until_date=None):
         until_date = datetime(1990, 1, 1).date()
 
     client = TushareProClient()
+    points_df = client.fetch_user_points()
+    if not points_df.empty:
+        print("User Points Information:")
+        print(points_df)
+    else:
+        print("No points information available.")
 
     while current_date >= until_date:
         if is_weekend(current_date):
@@ -139,8 +163,12 @@ def run_daily_job(job_name, fetch_func, start_date=None, until_date=None):
         time.sleep(RATE_LIMIT_SECONDS)
 
 
-#if __name__ == "__main__":
-    # 拉K线
-#    run_daily_job("daily_raw_kline_data", TushareProClient().fetch_daily_kline_of_date)
-    # 拉复权因子
-#    run_daily_job("daily_adj_factors", TushareProClient().fetch_adj_factors_of_date)
+if __name__ == "__main__":
+    # Example usage of the new method
+    client = TushareProClient()
+    points_df = client.fetch_user_points()
+    if not points_df.empty:
+        print("User Points Information:")
+        print(points_df)
+    else:
+        print("No points information available.")
